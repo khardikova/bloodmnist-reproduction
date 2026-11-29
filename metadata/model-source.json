@@ -5,13 +5,15 @@
     {
       "path": "scripts/vendor/medmnist_models.py",
       "url": "https://raw.githubusercontent.com/MedMNIST/experiments/70b6b3a7ad7afddff1df2a3b735235830fbdb142/MedMNIST2D/models.py",
-      "sha256": "db0a8cb6f9d2a50dec1e57bacb41469980c519cac3afd4387420e69a292fad47"
+      "upstream_sha256": "db0a8cb6f9d2a50dec1e57bacb41469980c519cac3afd4387420e69a292fad47",
+      "sha256": "cbc1717f01f60dd75d0ba3570ae81288ba13abb43206ac474799aa840953f934"
     },
     {
       "path": "scripts/vendor/MedMNIST-LICENSE.txt",
       "url": "https://raw.githubusercontent.com/MedMNIST/experiments/70b6b3a7ad7afddff1df2a3b735235830fbdb142/LICENSE",
+      "upstream_sha256": "196f8c8626129addd1a8a9670ee2b15002b662ee0b06ffa3616866960e480062",
       "sha256": "196f8c8626129addd1a8a9670ee2b15002b662ee0b06ffa3616866960e480062"
     }
   ],
-  "modifications": "Model source and license copied without edits."
+  "modifications": "Model source and license normalized to LF line endings; no other edits."
 }

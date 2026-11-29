@@ -21,23 +21,25 @@ def prepare_files(root, fetch):
     records = []
     for local_path, upstream_path in SOURCES.items():
         url = BASE + upstream_path
-        payload = fetch(url)
+        downloaded = fetch(url)
+        payload = downloaded.replace(b'\r\n', b'\n')
         if local_path.endswith('.py'):
             compile(payload.decode('utf-8'), local_path, 'exec')
         elif b'Apache License' not in payload:
             raise ValueError("Unexpected upstream license response")
         payloads[local_path] = payload
         records.append({"path": local_path, "url": url,
+                        "upstream_sha256": hashlib.sha256(downloaded).hexdigest(),
                         "sha256": hashlib.sha256(payload).hexdigest()})
     payloads['metadata/model-source.json'] = (json.dumps({
         "repository": "https://github.com/MedMNIST/experiments",
         "commit": COMMIT, "files": records,
-        "modifications": "Model source and license copied without edits."
+        "modifications": "Model source and license normalized to LF line endings; no other edits."
     }, indent=2) + '\n').encode()
     payloads['scripts/vendor/README.md'] = (
         '# Vendored MedMNIST model\n\n'
         f'Source: https://github.com/MedMNIST/experiments/tree/{COMMIT}\n\n'
-        'medmnist_models.py is an unmodified copy of MedMNIST2D/models.py.\n'
+        'medmnist_models.py copies MedMNIST2D/models.py with LF line endings; code is otherwise unchanged.\n'
         'Copyright 2021- MedMNIST Team; Apache License 2.0, included in MedMNIST-LICENSE.txt.\n'
         'The original header credits kuangliu/pytorch-cifar and is preserved.\n'
         'Source URLs, revision and file hashes are recorded in metadata/model-source.json.\n'
