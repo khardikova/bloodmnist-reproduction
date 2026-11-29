@@ -46,3 +46,5 @@ test-nextflow = { cmd = "python -m unittest discover -s tests -p 'test_workflow*
 lint-nextflow = "nextflow lint workflow/nextflow/"
 run-nextflow = { cmd = "python scripts/run_workflows.py nextflow", depends-on = ["test-nextflow", "lint-nextflow"] }
 compare-workflows = { cmd = "python scripts/run_workflows.py compare", depends-on = ["test-nextflow", "lint-nextflow"] }
+check-project = "python scripts/check_project.py"
+fresh-check = "python scripts/verify_fresh_checkout.py"

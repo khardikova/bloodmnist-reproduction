@@ -1,0 +1,22 @@
+{
+  "cff-version": "1.2.0",
+  "type": "software",
+  "message": "Please cite this software when using this reproduction project, and cite the upstream papers and datasets listed in docs/sources.md.",
+  "title": "BloodMNIST reproduction: released-checkpoint evaluation and a short training demonstration",
+  "authors": [
+    {
+      "given-names": "Daria",
+      "family-names": "Khardikova"
+    }
+  ],
+  "repository-code": "https://github.com/khardikova/bloodmnist-reproduction",
+  "url": "https://github.com/khardikova/bloodmnist-reproduction",
+  "abstract": "Reproducible CPU evaluation of three released BloodMNIST ResNet-18 checkpoints, with a separate five-epoch training demonstration, locked environments, reports, Docker and workflow-engine comparisons. Full retraining is deferred.",
+  "license": "MIT",
+  "keywords": [
+    "BloodMNIST",
+    "reproducibility",
+    "computational biology",
+    "image classification"
+  ]
+}

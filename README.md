@@ -1,205 +1,108 @@
-# BloodMNIST: evaluation reproduction and a short training demo
+# BloodMNIST reproduction
 
-This project reproduces evaluation of released BloodMNIST 28x28 ResNet-18 models
-from MedMNIST v2, and demonstrates a small training run on a laptop.
+Reproduce the **evaluation of three released ResNet-18 checkpoints** from the
+MedMNIST v2 BloodMNIST 28×28 benchmark. A separate five-epoch training demo shows
+training from random initialization on a laptop. Full 100-epoch, three-seed
+retraining is deferred and is not part of the default workflow.
 
-## Scientific scope
+## Recorded results
 
-| Track | Work | Interpretation |
-| --- | --- | --- |
-| Main reproduction | Evaluate the authors' three released ResNet-18 28x28 checkpoints on the official test split | Reproduction of inference and evaluation using existing trained models |
-| Training demo | Train the same architecture from scratch for five epochs with seed 0 | A shortened demonstration, not reproduction of the full training result |
-| Optional full retraining | Train for 100 epochs with seeds 0, 1 and 2 | A future attempt to reproduce training, explicitly requested and run separately |
+| Experiment | Accuracy | Macro OvR AUC |
+| --- | ---: | ---: |
+| Released checkpoint 1 | 0.957907 | 0.997383 |
+| Released checkpoint 2 | 0.960246 | 0.997815 |
+| Released checkpoint 3 | 0.957322 | 0.997433 |
+| Mean across released checkpoints | 0.958492 | 0.997544 |
+| Sample SD across released checkpoints | 0.001547 | 0.000236 |
+| Paper, rounded | 0.958 | 0.998 |
 
-For the main track, use all three released checkpoints, report each result and their
-mean, and compare with Table 3 of the paper. Do not select a checkpoint based on its
-test score. Upstream run numbers 1-3 are identifiers, not known random seeds.
-All three checkpoints have passed checksum, strict weight-loading and synthetic forward-pass checks. Test-set evaluation completed: mean accuracy 0.958492 and AUC 0.997544, matching the paper to three decimal places. This is reproduction of evaluation using released weights, not independent retraining.
+The means agree with the paper to three decimals. These are evaluations of
+authors' trained weights, not independently retrained models or an ensemble.
+All three released runs are included; none is selected using test performance.
 
-## Why this scope?
+The separate five-epoch seed-0 demo selected epoch 3 using validation AUC
+(0.991352). Test accuracy was 0.858521 and test AUC 0.989663. Its short training
+budget is not comparable to the full repeated-training benchmark.
 
-A short local CPU benchmark projected about 5.83 hours per 100-epoch run, or 17.49
-hours for three runs. Peak benchmark-process memory was 1,161 MiB. These are timing
-projections and a short-run memory measurement, not full-run measurements.
-Five epochs are projected to take about 18 minutes plus overhead. Per-checkpoint inference times are recorded in the evaluation summary.
+Local Docker and Snakemake/Nextflow comparisons passed for all three released
+models with zero observed probability difference. Evidence is recorded in
+[containers/validation-0.1.0.json](containers/validation-0.1.0.json) and
+[docs/workflow-comparison.json](docs/workflow-comparison.json). Each record
+describes its own image, inputs or source revision, not every later commit.
 
-See [the scope decision](docs/scope-decision.md) and [training protocol](docs/training-protocol.md).
+## Reproduce
 
-## What currently works
-
-- Verified dataset download and official split validation.
-- GitHub Actions checks for the locked environment and dataset.
-- Executable exploration notebook, figures, class counts and provenance.
-- CPU environment checks and a bounded training/inference timing test.
-- A pinned upstream model with its license and source hashes.
-- Verified acquisition and compatibility checks for all three released checkpoints.
-- Released-checkpoint evaluation and a completed five-epoch training demo.
-- Executable Quarto report from verified saved results.
-
-From the project root in Ubuntu:
+Use Linux x86-64, including Ubuntu under WSL2, Git and Pixi 0.84.2 (the version
+used by CI). Python, Java, Quarto and workflow engines are installed from the
+committed Pixi environment. Docker is only needed for container tasks.
 
 ```bash
+git clone https://github.com/khardikova/bloodmnist-reproduction.git
+cd bloodmnist-reproduction
 pixi install --locked
-pixi run inspect-data
-pixi run explore-run
-```
-
-The timing task is `pixi run benchmark-training`. It saves no trained checkpoint.
-
-## Evaluate the released checkpoints
-
-After installing the locked environment, run:
-
-```bash
-pixi run test-evaluation
-pixi run evaluate-checkpoints
-```
-
-The first command checks metric calculations against known answers. The second
-evaluates all three released models on the official test split without training.
-Outputs include predictions, confusion matrices, individual metrics, their mean,
-sample standard deviation and comparison with the rounded published values.
-
-Results live under results/released-evaluation/. Its latest.json points to the most
-recent successful result folder. Matching completed outputs are reused only after
-their inputs, code, environment and saved-file hashes are verified. Changed inputs
-create a new folder instead of overwriting an older result.
-
-See [evaluation details](docs/evaluation.md). A successful run does not automatically
-mean the published values agree; the numerical comparison is reported explicitly.
-
-## Five-epoch training demonstration
-
-```bash
-pixi run test-training
-pixi run smoke-training
-pixi run train-demo
-```
-
-The demo starts from random initialization, uses the complete training and validation
-splits, and selects the best epoch by validation AUC. It evaluates test performance
-only after all five epochs. It retains the original learning-rate milestones, so
-no learning-rate decay occurs during this short run.
-
-The smoke test uses tiny balanced training/validation subsets and does not evaluate
-the test split. Its artifacts live separately and do not count as scientific results.
-
-Demo outputs live under results/training-demo/; smoke outputs under
-results/smoke-training/. Each has a latest.json pointer. Completed matching runs are
-reused. Interrupted runs resume from their last fully saved epoch when rerun with
-the same inputs, configuration, code and environment. An interrupted partial epoch
-is repeated. See [training-demo details](docs/training-demo.md).
-
-## Planned commands — not implemented yet
-
-| Command | Intended behavior |
-| --- | --- |
-| `pixi run reproduce-full` | Explicit full retraining and its separate report/results |
-| `pixi run smoke-test` | Tiny code checks suitable for CI, never counted as scientific results |
-
-The report works without demo results and identifies whether a completed demo is available. Training tasks will reuse outputs only when their recorded inputs,
-configuration, code and environment match. The full-training task remains optional.
-
-## Data and model provenance
-
-Raw images and checkpoints stay outside Git. Commit source URLs, checksums, scripts,
-configuration and pixi.lock. The 28x28 image archive is about 35.5 MB. The authors'
-BloodMNIST weight archive is about 1.5 GB and contains multiple model families;
-the three relevant checkpoints are about 44.8 MB each, as listed by Zenodo.
-Run `pixi run download-checkpoints` to download and verify the archive once, and
-`pixi run check-checkpoints` to check model compatibility. Existing files are verified
-and reused. These tasks do not train a model.
-
-- [MedMNIST v2 paper](https://doi.org/10.1038/s41597-022-01721-8)
-- [Official image dataset](https://zenodo.org/records/10519652)
-- [Released weights and predictions](https://zenodo.org/records/7782114)
-- [Checkpoint archive listing](https://zenodo.org/records/7782114/preview/weights_bloodmnist.zip?include_deleted=0)
-- [Project sources and licensing](docs/sources.md)
-
-## Reproducibility tools
-
-The project retains the LTEE-style folders and planned Git/PR checkpoints, Pixi,
-Jupyter, Quarto, Docker, Snakemake, Nextflow and release documentation.
-See [the updated roadmap](docs/roadmap.md) for the remaining work.
-
-## Report from saved results
-
-```bash
-pixi run report
-```
-
-This renders reports/bloodmnist-report.html, with embedded figures, from completed
-released-checkpoint results and, when present, a completed five-epoch demo.
-It verifies recorded output hashes and never launches inference or training.
-Historical runs retain their original environment provenance when the reporting
-environment changes. See [reporting details](docs/reporting.md).
-
-The completed five-epoch seed-0 demo selected epoch 3 by validation AUC (0.991352).
-Its test accuracy was 0.858521 and test AUC 0.989663. These are demonstration
-results, not a full repeated-training reproduction. Tables and figures in the
-report are read from the saved results, not from these README observations.
-
-## Docker packaging and comparison
-
-Run the following from Ubuntu/WSL with a working Docker daemon:
-
-```bash
-pixi run container-pin
-pixi run container-build
-pixi run container-check
-```
-
-The base image is pinned by digest in containers/base-image.txt. The image installs
-the default environment with pixi install --locked. Data, downloaded weights,
-local environments and generated results are excluded from the build context.
-The check evaluates all three released checkpoints on the host and in Docker,
-then compares prediction order, labels, probabilities and metrics. It performs
-no training. A changed environment may require fresh host inference.
-
-Container outputs are isolated under results/container-validation/; existing
-training results are preserved. A successful comparison is recorded in a timestamped
-comparison.json, with results/container-validation/latest.json pointing to it.
-See [Docker instructions](docs/containers.md) for details and validation limits.
-
-## Reproduce with Snakemake
-
-```bash
-pixi run dry-snakemake
+pixi run check-project
 pixi run reproduce
 ```
 
-The dry run shows the plan without executing it. Reproduce is an alias for
-run-snakemake: verify/download data and released checkpoints, test metric/report
-helpers, evaluate the three released models, and render the report. Training
-is not part of this workflow. A completed demo is included in the report if
-available; otherwise its absence is stated.
+The first run downloads the 28×28 dataset (~35.5 MB) and the released weight
+archive (~1.5 GB), verifies checksums, evaluates all three models and renders
+`reports/bloodmnist-report.html`. Environment installation needs additional disk
+space. On the development laptop a cached-input Snakemake run with fresh
+inference took about 90 seconds; this is an observation, not a runtime guarantee.
 
-The task deliberately uses --forceall to recheck externally stored inputs and
-saved results on every invocation. The evaluation script reuses only verified
-results with matching input/code/environment fingerprints. Report rendering
-runs again. This is workflow orchestration with caching inside the scientific
-scripts, not a claim that Snakemake skips all unchanged jobs.
+**No training is launched by reproduce.** A fresh clone has no saved demo, so
+the report explicitly omits its optional results. The README's demo numbers
+remain historical observations. See [reproduction details](docs/reproduction.md).
 
-Logs: results/workflow-logs/. Stage success records: results/workflow-state/.
-Final output: reports/bloodmnist-report.html. See [workflow details](docs/snakemake.md).
+## Commands
 
-## Nextflow and workflow comparison
+| Command | Purpose |
+| --- | --- |
+| `pixi run check-project` | Check documentation, attribution hashes and Git exclusions |
+| `pixi run inspect-data` | Download/verify data and inspect the official splits |
+| `pixi run report` | Render from existing verified evaluation results |
+| `pixi run dry-snakemake` | Preview the Snakemake execution plan |
+| `pixi run reproduce` | Run verification, evaluation and reporting via Snakemake |
+| `pixi run run-nextflow` | Run the same stages in a separate Nextflow workspace |
+| `pixi run compare-workflows` | Run fresh inference with both engines and compare results |
+| `pixi run container-pin` | Record the official Pixi base image by digest |
+| `pixi run container-build` | Build the current locked software image |
+| `pixi run container-check` | Compare current host and container inference |
+| `pixi run smoke-training` | Tiny training-code check; not a scientific result |
+| `pixi run train-demo` | Explicit five-epoch training demonstration |
+| `pixi run fresh-check` | Verify committed source in a fresh checkout/environment |
 
-```bash
-pixi run test-nextflow
-pixi run lint-nextflow
-pixi run run-nextflow
-# To run BOTH engines with separate fresh evaluation outputs:
-pixi run compare-workflows
-```
+The exploration notebook is `notebooks/01-explore-bloodmnist.ipynb`.
+Full retraining is specified in config/training.json but no supported
+reproduce-full task is implemented. The measured CPU projection was about
+17.5 hours for three full runs; full retraining remains deferred.
 
-Run either run-nextflow or compare-workflows as needed; the comparison already
-runs Nextflow, so running both commands consecutively is unnecessary.
-The comparison creates a separate project workspace for each engine, shares
-raw inputs by directory symlink, and performs fresh inference in both. It
-compares all three released models using the established prediction/metric
-checks. No model training is performed and primary report/results stay intact.
+## How reproducibility is checked
 
-Outputs: results/nextflow-runs/ or results/workflow-comparison/, each with a
-latest.json pointer to its latest successful attempt. Each engine has a report
-inside its project/reports/ directory. See [Nextflow details](docs/nextflow.md).
+Data and checkpoint checksums, pinned upstream source, pixi.lock, configuration,
+software versions, predictions and metrics are recorded. Cached evaluations are
+reused only when fingerprints and output hashes match. Workflow tasks recheck
+inputs; their scheduling does not replace scientific validation. Training is
+never selected by test performance.
+
+CI checks the data, workflow helpers, Snakemake plan and Nextflow source. Local
+evidence demonstrates full inference/reporting and the recorded engine/container
+comparisons. CI does not download the large checkpoint archive or run full training.
+Fresh-checkout and release status must be taken from their recorded evidence;
+the existence of a verification command alone is not a successful test.
+
+## Documentation and attribution
+
+- [Project structure](docs/structure.md)
+- [Reproduction and troubleshooting](docs/reproduction.md)
+- [Scientific protocol](docs/training-protocol.md) and [scope decision](docs/scope-decision.md)
+- [Source citations](docs/sources.md) and [third-party notices](THIRD_PARTY_NOTICES.md)
+- [Docker](docs/containers.md), [Snakemake](docs/snakemake.md), [Nextflow](docs/nextflow.md)
+- [Contributing](CONTRIBUTING.md), [conduct](CODE_OF_CONDUCT.md), [release checks](docs/release-checklist.md)
+
+Original project code and documentation are MIT-licensed. Vendored MedMNIST
+code retains Apache-2.0, with the attributed pytorch-cifar MIT notice included.
+BloodMNIST images and the released checkpoint record use CC BY 4.0. The project
+license does not relicense those upstream materials. Cite this project through
+CITATION.cff and cite the upstream papers and data when using their results.
+This is an educational benchmark reproduction, not a clinically validated system.

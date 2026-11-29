@@ -1,0 +1,14 @@
+name: Project metadata checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  project-metadata:
+    name: Check citation, attribution and tracked files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 scripts/check_project.py
