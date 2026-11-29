@@ -14,7 +14,7 @@ from MedMNIST v2, and demonstrates a small training run on a laptop.
 For the main track, use all three released checkpoints, report each result and their
 mean, and compare with Table 3 of the paper. Do not select a checkpoint based on its
 test score. Upstream run numbers 1-3 are identifiers, not known random seeds.
-Architecture compatibility and checkpoint loading still need verification.
+All three checkpoints have passed checksum, strict weight-loading and synthetic forward-pass checks. Test-set evaluation is implemented; its first run must establish numerical agreement.
 
 ## Why this scope?
 
@@ -33,6 +33,7 @@ See [the scope decision](docs/scope-decision.md) and [training protocol](docs/tr
 - Executable exploration notebook, figures, class counts and provenance.
 - CPU environment checks and a bounded training/inference timing test.
 - A pinned upstream model with its license and source hashes.
+- Verified acquisition and compatibility checks for all three released checkpoints.
 
 From the project root in Ubuntu:
 
@@ -43,6 +44,28 @@ pixi run explore-run
 ```
 
 The timing task is `pixi run benchmark-training`. It saves no trained checkpoint.
+
+## Evaluate the released checkpoints
+
+After installing the locked environment, run:
+
+```bash
+pixi run test-evaluation
+pixi run evaluate-checkpoints
+```
+
+The first command checks metric calculations against known answers. The second
+evaluates all three released models on the official test split without training.
+Outputs include predictions, confusion matrices, individual metrics, their mean,
+sample standard deviation and comparison with the rounded published values.
+
+Results live under results/released-evaluation/. Its latest.json points to the most
+recent successful result folder. Matching completed outputs are reused only after
+their inputs, code, environment and saved-file hashes are verified. Changed inputs
+create a new folder instead of overwriting an older result.
+
+See [evaluation details](docs/evaluation.md). A successful run does not automatically
+mean the published values agree; the numerical comparison is reported explicitly.
 
 ## Planned commands — not implemented yet
 
@@ -63,7 +86,9 @@ Raw images and checkpoints stay outside Git. Commit source URLs, checksums, scri
 configuration and pixi.lock. The 28x28 image archive is about 35.5 MB. The authors'
 BloodMNIST weight archive is about 1.5 GB and contains multiple model families;
 the three relevant checkpoints are about 44.8 MB each, as listed by Zenodo.
-The archive download/extraction route has not yet been implemented.
+Run `pixi run download-checkpoints` to download and verify the archive once, and
+`pixi run check-checkpoints` to check model compatibility. Existing files are verified
+and reused. These tasks do not train a model.
 
 - [MedMNIST v2 paper](https://doi.org/10.1038/s41597-022-01721-8)
 - [Official image dataset](https://zenodo.org/records/10519652)
