@@ -16,6 +16,8 @@ pytorch-cpu = ">=2.14.1,<3"
 scikit-learn = ">=1.9.1,<2"
 quarto = ">=1.11.9,<2"
 snakemake-minimal = ">=9,<10"
+nextflow = ">=26.10,<27"
+openjdk = "21.*"
 
 [tasks]
 download = { cmd = "python scripts/download_data.py", description = "Download BloodMNIST 28x28 and verify its checksum" }
