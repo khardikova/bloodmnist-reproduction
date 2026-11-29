@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "source_commit": "9be74b74f153c70b9ab1c4cbc4b3a7da860ff676",
+  "checkout_method": "git clone --no-local of committed local repository",
+  "input_mode": "shared raw cache; checksums reverified",
+  "separate_pixi_environment": true,
+  "training_performed": false,
+  "evaluation_fingerprint": "59ed02c7e75ddc175033ab99159208703a6fc182d9cec47ec2198b55eddcf46b",
+  "mean": {
+    "accuracy": 0.9584916691026016,
+    "macro_ovr_auc": 0.9975440264196188
+  },
+  "paper_rounding_agreement": {
+    "accuracy": true,
+    "macro_ovr_auc": true
+  },
+  "lockfile_sha256": "36845fffbfabf0ca7e1127f54a70432a485e8b186d7e52e4beb19ce6c74b5cfa",
+  "report_sha256": "fe5ff3e6ae5e240b02f5ac86b2d36cf642bedee67c3f408c859e18d94a350ea7",
+  "report_manifest_sha256": "0f30ee1bd756e6b3e50cf34aeecc7dd74f9af7e374292463e58d4da863197144",
+  "execution_log_sha256": "e7edaed2a256849fdf294425a501cbd5040ff3166015ad85a72882b50485fc37",
+  "clean_worktree": true,
+  "report_without_demo": true,
+  "checkout": "results/fresh-check/20261129T133521031438Z/checkout"
+}
