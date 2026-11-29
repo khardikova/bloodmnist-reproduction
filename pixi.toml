@@ -25,3 +25,6 @@ download-checkpoints = "python scripts/download_checkpoints.py"
 check-checkpoints = { cmd = "python scripts/check_checkpoints.py", depends-on = ["download-checkpoints"] }
 test-evaluation = "python -m unittest discover -s tests -p test_evaluation_metrics.py -v"
 evaluate-checkpoints = { cmd = "python scripts/evaluate_checkpoints.py", depends-on = ["inspect-data", "check-checkpoints", "test-evaluation"] }
+test-training = "python -m unittest discover -s tests -p test_training_resume.py -v"
+smoke-training = { cmd = "python scripts/train_demo.py --smoke-test", depends-on = ["inspect-data", "test-evaluation", "test-training"] }
+train-demo = { cmd = "python scripts/train_demo.py", depends-on = ["smoke-training"] }

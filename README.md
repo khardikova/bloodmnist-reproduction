@@ -14,7 +14,7 @@ from MedMNIST v2, and demonstrates a small training run on a laptop.
 For the main track, use all three released checkpoints, report each result and their
 mean, and compare with Table 3 of the paper. Do not select a checkpoint based on its
 test score. Upstream run numbers 1-3 are identifiers, not known random seeds.
-All three checkpoints have passed checksum, strict weight-loading and synthetic forward-pass checks. Test-set evaluation is implemented; its first run must establish numerical agreement.
+All three checkpoints have passed checksum, strict weight-loading and synthetic forward-pass checks. Test-set evaluation completed: mean accuracy 0.958492 and AUC 0.997544, matching the paper to three decimal places. This is reproduction of evaluation using released weights, not independent retraining.
 
 ## Why this scope?
 
@@ -67,12 +67,33 @@ create a new folder instead of overwriting an older result.
 See [evaluation details](docs/evaluation.md). A successful run does not automatically
 mean the published values agree; the numerical comparison is reported explicitly.
 
+## Five-epoch training demonstration
+
+```bash
+pixi run test-training
+pixi run smoke-training
+pixi run train-demo
+```
+
+The demo starts from random initialization, uses the complete training and validation
+splits, and selects the best epoch by validation AUC. It evaluates test performance
+only after all five epochs. It retains the original learning-rate milestones, so
+no learning-rate decay occurs during this short run.
+
+The smoke test uses tiny balanced training/validation subsets and does not evaluate
+the test split. Its artifacts live separately and do not count as scientific results.
+
+Demo outputs live under results/training-demo/; smoke outputs under
+results/smoke-training/. Each has a latest.json pointer. Completed matching runs are
+reused. Interrupted runs resume from their last fully saved epoch when rerun with
+the same inputs, configuration, code and environment. An interrupted partial epoch
+is repeated. See [training-demo details](docs/training-demo.md).
+
 ## Planned commands — not implemented yet
 
 | Command | Intended behavior |
 | --- | --- |
 | `pixi run reproduce` | Verify inputs, evaluate released checkpoints and build the report; no training dependency |
-| `pixi run train-demo` | Run the five-epoch demonstration, reusing valid completed results when available |
 | `pixi run reproduce-full` | Explicit full retraining and its separate report/results |
 | `pixi run smoke-test` | Tiny code checks suitable for CI, never counted as scientific results |
 
