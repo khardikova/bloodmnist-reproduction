@@ -2,7 +2,7 @@
 name = "bloodmnist-reproduction"
 version = "0.1.0"
 description = "Reproduce the BloodMNIST 28x28 benchmark, one checkpoint at a time"
-channels = ["conda-forge"]
+channels = ["conda-forge", "bioconda"]
 platforms = ["linux-64"]
 
 [dependencies]
@@ -15,6 +15,7 @@ matplotlib = ">=3.11.2,<4"
 pytorch-cpu = ">=2.14.1,<3"
 scikit-learn = ">=1.9.1,<2"
 quarto = ">=1.11.9,<2"
+snakemake-minimal = ">=9,<10"
 
 [tasks]
 download = { cmd = "python scripts/download_data.py", description = "Download BloodMNIST 28x28 and verify its checksum" }
