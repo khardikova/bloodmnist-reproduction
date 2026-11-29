@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/MedMNIST/experiments",
+  "commit": "70b6b3a7ad7afddff1df2a3b735235830fbdb142",
+  "files": [
+    {
+      "path": "scripts/vendor/medmnist_models.py",
+      "url": "https://raw.githubusercontent.com/MedMNIST/experiments/70b6b3a7ad7afddff1df2a3b735235830fbdb142/MedMNIST2D/models.py",
+      "sha256": "db0a8cb6f9d2a50dec1e57bacb41469980c519cac3afd4387420e69a292fad47"
+    },
+    {
+      "path": "scripts/vendor/MedMNIST-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/MedMNIST/experiments/70b6b3a7ad7afddff1df2a3b735235830fbdb142/LICENSE",
+      "sha256": "196f8c8626129addd1a8a9670ee2b15002b662ee0b06ffa3616866960e480062"
+    }
+  ],
+  "modifications": "Model source and license copied without edits."
+}
