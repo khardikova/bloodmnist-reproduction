@@ -31,3 +31,7 @@ smoke-training = { cmd = "python scripts/train_demo.py --smoke-test", depends-on
 train-demo = { cmd = "python scripts/train_demo.py", depends-on = ["smoke-training"] }
 test-report = "python -m unittest discover -s tests -p test_report_results.py -v"
 report = { cmd = "python scripts/render_report.py", depends-on = ["test-report"] }
+test-container = "python -m unittest discover -s tests -p test_container_comparison.py -v"
+container-pin = "python scripts/manage_container.py pin"
+container-build = "python scripts/manage_container.py build"
+container-check = { cmd = "python scripts/manage_container.py check", depends-on = ["test-container"] }
