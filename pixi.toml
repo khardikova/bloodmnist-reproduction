@@ -12,9 +12,14 @@ jupyterlab = ">=4.6.6,<5"
 nbconvert = ">=7.17.2,<8"
 ipykernel = ">=7.4.0,<8"
 matplotlib = ">=3.11.2,<4"
+pytorch-cpu = ">=2.14.1,<3"
+scikit-learn = ">=1.9.1,<2"
 
 [tasks]
 download = { cmd = "python scripts/download_data.py", description = "Download BloodMNIST 28x28 and verify its checksum" }
 inspect-data = { cmd = "python scripts/inspect_data.py", depends-on = ["download"], description = "Validate official splits and summarize classes" }
 explore-run = { cmd = "jupyter nbconvert --to notebook --execute notebooks/01-explore-bloodmnist.ipynb --output-dir results/notebooks --ExecutePreprocessor.timeout=180", depends-on = ["inspect-data"] }
 explore = "jupyter lab --no-browser"
+benchmark-training = { cmd = "python scripts/benchmark_training.py", depends-on = ["inspect-data"] }
+download-checkpoints = "python scripts/download_checkpoints.py"
+check-checkpoints = { cmd = "python scripts/check_checkpoints.py", depends-on = ["download-checkpoints"] }

@@ -21,5 +21,6 @@
     "platelet"
   ],
   "target": "MedMNIST v2 ResNet-18, 28x28",
-  "status": "Data checkpoint only; training protocol will be pinned before implementation"
+  "status": "CPU timing complete; released-checkpoint evaluation and five-epoch demo planned; full retraining deferred",
+  "primary_scope": "released_checkpoint_evaluation"
 }

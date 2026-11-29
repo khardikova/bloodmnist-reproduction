@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "source_record": "https://zenodo.org/records/7782114",
+  "license": "CC-BY-4.0",
+  "archive": {
+    "url": "https://zenodo.org/records/7782114/files/weights_bloodmnist.zip?download=1",
+    "path": "data/raw/checkpoints/weights_bloodmnist.zip",
+    "bytes": 1464843249,
+    "md5": "e49ce8a3502481309eb21f193d8c2f77",
+    "sha256": "7692daea4198a25f2d183bd09e9a44cee89a99cbabc0a4d25bd14d250d6cb7e9"
+  },
+  "checkpoints": [
+    {
+      "name": "resnet18_28_1.pth",
+      "archive_member": "resnet18_28_1.pth",
+      "bytes": 44750211,
+      "sha256": "d1fe55082ca191d5efc1ea20cc042a606598bf88b8911598b9ba1a9e30cae99b",
+      "path": "data/raw/checkpoints/resnet18_28_1.pth"
+    },
+    {
+      "name": "resnet18_28_2.pth",
+      "archive_member": "resnet18_28_2.pth",
+      "bytes": 44750211,
+      "sha256": "8cc33f31bb4ed5b0661c70edb90479a5fef00b2f62e2d4d6811ab332a92584f5",
+      "path": "data/raw/checkpoints/resnet18_28_2.pth"
+    },
+    {
+      "name": "resnet18_28_3.pth",
+      "archive_member": "resnet18_28_3.pth",
+      "bytes": 44750211,
+      "sha256": "2d9363cbaa9c23ce4bfa8e5c3031fcbd3b4be9474d24e974e254211d1450c0af",
+      "path": "data/raw/checkpoints/resnet18_28_3.pth"
+    }
+  ],
+  "status": "archive_checksum_and_extracted_bytes_verified_model_loading_not_yet_checked"
+}
