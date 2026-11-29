@@ -1,0 +1,185 @@
+---
+title: "BloodMNIST: released-checkpoint evaluation and a short training demonstration"
+author: "Daria Khardikova"
+format:
+  html:
+    toc: true
+    embed-resources: true
+    code-fold: true
+jupyter: python3
+execute:
+  echo: false
+  error: false
+  cache: false
+  daemon: false
+---
+
+```{python}
+#| label: setup
+#| include: false
+from pathlib import Path
+import json
+import sys
+import numpy as np
+import matplotlib.pyplot as plt
+from IPython.display import Markdown, display
+
+root = Path.cwd()
+sys.path.insert(0, str(root / "scripts"))
+from report_results import load_result, markdown_table
+
+released = load_result(root, "released-evaluation")
+demo = load_result(root, "training-demo", optional=True)
+summary = released["summary"]
+keys = ["accuracy", "macro_ovr_auc"]
+plt.rcParams.update({"font.size": 10, "figure.dpi": 120})
+```
+
+## Question and scope
+
+Can we recover the published BloodMNIST ResNet-18 (28×28) test metrics by evaluating
+the authors' three released checkpoints on the official test split?
+The main experiment reproduces **evaluation of released weights**. A separate
+five-epoch training demonstration illustrates training from random initialization.
+Full 100-epoch training across three seeds remains deferred.
+
+The reference is [MedMNIST v2, Table 3](https://doi.org/10.1038/s41597-022-01721-8).
+The [dataset](https://zenodo.org/records/10519652) and
+[released weights](https://zenodo.org/records/7782114) are publisher-hosted inputs;
+their acquisition scripts verify publisher MD5 and record local SHA256 hashes.
+
+## Methods
+
+BloodMNIST contains eight blood-cell classes in 28×28 RGB images. The official
+splits contain 11,959 training, 1,712 validation and 3,421 test images.
+We use the pinned authors' small-image ResNet-18 implementation, with pixels
+scaled by 255 and normalized using mean 0.5 and standard deviation 0.5 per channel.
+
+The released models run on the CPU in evaluation mode without gradient computation.
+All three checkpoints are evaluated; none is selected using its test performance.
+Accuracy uses the largest class probability. Macro one-versus-rest AUC is the
+unweighted mean of eight binary class AUCs, following the
+[official evaluation implementation](https://github.com/MedMNIST/MedMNIST/blob/main/medmnist/evaluator.py).
+Means and sample standard deviations are calculated across the three individual
+models, not across an ensemble or resampled test datasets.
+
+## Main reproduction results
+
+```{python}
+#| label: released-table
+rows = [[row["run"], *[f"{row[key]:.6f}" for key in keys]] for row in summary["runs"]]
+for label, field in [("Mean", "mean"), ("Sample SD", "sample_sd"),
+                     ("Paper (rounded)", "published"),
+                     ("Mean minus paper", "difference_from_paper")]:
+    rows.append([label, *[f"{summary[field][key]:.6f}" for key in keys]])
+display(Markdown(markdown_table(["Released checkpoint / statistic", "Accuracy", "Macro OvR AUC"], rows)))
+agreement = summary["matches_published_rounding"]
+display(Markdown("Agreement at the paper's three decimal places: **accuracy: "
+                 + ("yes" if agreement["accuracy"] else "no") + "; AUC: "
+                 + ("yes" if agreement["macro_ovr_auc"] else "no") + "**."))
+```
+
+Rounding agreement describes numerical consistency with the published table;
+it is not a statistical equivalence test. Variation across the released runs
+does not estimate uncertainty from collecting a new test population. Released
+run identifiers are not assumed to be known random seeds.
+
+```{python}
+#| label: fig-released-confusion
+#| fig-cap: "Row-normalized test confusion matrices for all three released checkpoints. Rows are actual classes; columns are predicted classes. Each matrix uses the same official test images."
+#| fig-alt: "Three confusion matrix heatmaps, one for each released model, with actual cell classes on the vertical axis and predicted classes on the horizontal axis."
+names = summary["class_names"]
+fig, axes = plt.subplots(1, 3, figsize=(15, 5.6), layout="constrained")
+for ax, row in zip(axes, summary["runs"]):
+    matrix = np.asarray(row["confusion_matrix"], dtype=float)
+    fractions = matrix / matrix.sum(axis=1, keepdims=True)
+    plot = ax.imshow(fractions, vmin=0, vmax=1, cmap="Blues")
+    ax.set(xticks=range(8), yticks=range(8), xticklabels=names, yticklabels=names,
+           title=row["run"], xlabel="Predicted class")
+    plt.setp(ax.get_xticklabels(), rotation=65, ha="right")
+axes[0].set_ylabel("Actual class")
+fig.colorbar(plot, ax=axes, label="Fraction of actual class", shrink=0.75)
+plt.show()
+```
+
+## Five-epoch training demonstration
+
+The demo uses random initialization, seed 0, full training and validation splits,
+batch size 128, cross-entropy loss, and Adam with learning rate 0.001. It retains
+the original decay milestones at epochs 50 and 75, so the learning rate stays
+constant during these five epochs. It selects the highest validation AUC,
+retaining the earlier epoch on ties. Test evaluation occurs after training and
+selection finish. This single short run is not a repeated full-training benchmark.
+
+```{python}
+#| label: demo-table
+if demo is None:
+    display(Markdown("**No completed training demo is available in this checkout.** "
+                     "This optional section is omitted; rendering does not launch training."))
+else:
+    d = demo["summary"]
+    display(Markdown(markdown_table(["Demo measurement", "Value"], [
+        ["Epochs completed", d["epochs_completed"]], ["Selected epoch", d["best_epoch"]],
+        ["Seed", d["seed"]],
+        ["Best validation macro OvR AUC", f'{d["best_validation_macro_ovr_auc"]:.6f}'],
+        ["Test accuracy", f'{d["test_metrics"]["accuracy"]:.6f}'],
+        ["Test macro OvR AUC", f'{d["test_metrics"]["macro_ovr_auc"]:.6f}']
+    ])))
+```
+
+```{python}
+#| label: fig-learning-curves
+#| fig-cap: "Training and validation loss, and validation macro OvR AUC across the short demo. The dashed line marks the validation-selected epoch. No test curve is used for model selection."
+#| fig-alt: "Two plots against epoch: training and validation cross-entropy loss, and validation AUC, with the selected epoch marked."
+if demo is not None:
+    history = demo["summary"]["history"]
+    epochs = [row["epoch"] for row in history]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
+    axes[0].plot(epochs, [row["train_loss"] for row in history], "o-", label="Training")
+    axes[0].plot(epochs, [row["val_loss"] for row in history], "s-", label="Validation")
+    axes[0].set_ylabel("Cross-entropy loss")
+    axes[0].legend()
+    axes[1].plot(epochs, [row["val_macro_ovr_auc"] for row in history], "o-", color="#25745c")
+    axes[1].set_ylabel("Validation macro OvR AUC")
+    for ax in axes:
+        ax.axvline(demo["summary"]["best_epoch"], color="gray", linestyle="--")
+        ax.set(xlabel="Epoch", xticks=epochs)
+        ax.grid(alpha=0.2)
+    plt.show()
+```
+
+## Provenance and limitations
+
+This report reads completed result directories and verifies their recorded output
+hashes. It performs neither training nor inference. Results retain their original
+code, dataset, model, software and lockfile fingerprints, even if the reporting
+environment has subsequently changed. Matching checksums demonstrate consistency
+with the local manifests, not independent certification of scientific correctness.
+
+```{python}
+#| label: provenance
+for label, result in [("Released-checkpoint evaluation", released), ("Training demonstration", demo)]:
+    if result is None:
+        continue
+    inputs = result["manifest"]["inputs"]
+    display(Markdown("### " + label))
+    display(Markdown(markdown_table(["Recorded item", "Value"], [
+        ["Result directory", result["folder"].relative_to(root).as_posix()],
+        ["Full run fingerprint", result["manifest"]["fingerprint"]],
+        ["Original lockfile SHA256", inputs["lockfile_sha256"]],
+        ["Upstream model commit", inputs["upstream_commit"]],
+        ["Python", inputs["python"]], ["PyTorch", inputs["pytorch"]],
+        ["NumPy", inputs["numpy"]], ["scikit-learn", inputs["scikit_learn"]]
+    ])))
+```
+
+The released-weight experiment does not reproduce the optimization process that
+created those weights. The short demo does not establish the performance of full
+training. Modern software and CPU execution may differ from the original paper's
+environment. This benchmark evaluates prediction on its designated split and does
+not establish clinical validity or generalization to a new laboratory.
+
+To render again from saved results, run `pixi run report` from the project root.
+The HTML embeds its figures. The wrapper records the report source hashes, result
+identifiers, rendering lockfile hash and HTML hash in
+`results/report/render-manifest.json`.

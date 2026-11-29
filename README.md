@@ -21,8 +21,7 @@ All three checkpoints have passed checksum, strict weight-loading and synthetic 
 A short local CPU benchmark projected about 5.83 hours per 100-epoch run, or 17.49
 hours for three runs. Peak benchmark-process memory was 1,161 MiB. These are timing
 projections and a short-run memory measurement, not full-run measurements.
-Five epochs are projected to take about 18 minutes plus overhead. Evaluation time
-will be measured after loading the released checkpoints.
+Five epochs are projected to take about 18 minutes plus overhead. Per-checkpoint inference times are recorded in the evaluation summary.
 
 See [the scope decision](docs/scope-decision.md) and [training protocol](docs/training-protocol.md).
 
@@ -34,6 +33,8 @@ See [the scope decision](docs/scope-decision.md) and [training protocol](docs/tr
 - CPU environment checks and a bounded training/inference timing test.
 - A pinned upstream model with its license and source hashes.
 - Verified acquisition and compatibility checks for all three released checkpoints.
+- Released-checkpoint evaluation and a completed five-epoch training demo.
+- Executable Quarto report from verified saved results.
 
 From the project root in Ubuntu:
 
@@ -97,8 +98,7 @@ is repeated. See [training-demo details](docs/training-demo.md).
 | `pixi run reproduce-full` | Explicit full retraining and its separate report/results |
 | `pixi run smoke-test` | Tiny code checks suitable for CI, never counted as scientific results |
 
-The default report must work without demo results and clearly identify whether the
-demo was run. Training tasks will reuse outputs only when their recorded inputs,
+The report works without demo results and identifies whether a completed demo is available. Training tasks will reuse outputs only when their recorded inputs,
 configuration, code and environment match. The full-training task remains optional.
 
 ## Data and model provenance
@@ -122,3 +122,20 @@ and reused. These tasks do not train a model.
 The project retains the LTEE-style folders and planned Git/PR checkpoints, Pixi,
 Jupyter, Quarto, Docker, Snakemake, Nextflow and release documentation.
 See [the updated roadmap](docs/roadmap.md) for the remaining work.
+
+## Report from saved results
+
+```bash
+pixi run report
+```
+
+This renders reports/bloodmnist-report.html, with embedded figures, from completed
+released-checkpoint results and, when present, a completed five-epoch demo.
+It verifies recorded output hashes and never launches inference or training.
+Historical runs retain their original environment provenance when the reporting
+environment changes. See [reporting details](docs/reporting.md).
+
+The completed five-epoch seed-0 demo selected epoch 3 by validation AUC (0.991352).
+Its test accuracy was 0.858521 and test AUC 0.989663. These are demonstration
+results, not a full repeated-training reproduction. Tables and figures in the
+report are read from the saved results, not from these README observations.

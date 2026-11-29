@@ -29,3 +29,5 @@ evaluate-checkpoints = { cmd = "python scripts/evaluate_checkpoints.py", depends
 test-training = "python -m unittest discover -s tests -p test_training_resume.py -v"
 smoke-training = { cmd = "python scripts/train_demo.py --smoke-test", depends-on = ["inspect-data", "test-evaluation", "test-training"] }
 train-demo = { cmd = "python scripts/train_demo.py", depends-on = ["smoke-training"] }
+test-report = "python -m unittest discover -s tests -p test_report_results.py -v"
+report = { cmd = "python scripts/render_report.py", depends-on = ["test-report"] }
