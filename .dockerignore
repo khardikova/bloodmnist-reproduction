@@ -1,0 +1,24 @@
+# Only source and metadata enter the build context, never data or host environments.
+**
+!pixi.toml
+!pixi.lock
+!_quarto.yml
+!README.md
+!scripts/
+!scripts/**
+!config/
+!config/**
+!metadata/
+!metadata/**
+!tests/
+!tests/**
+!docs/
+!docs/**
+!reports/
+!reports/*.qmd
+!containers/
+!containers/Dockerfile
+!containers/entrypoint.sh
+**/__pycache__/**
+**/*.pyc
+**/*.pyo

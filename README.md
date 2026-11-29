@@ -139,3 +139,25 @@ The completed five-epoch seed-0 demo selected epoch 3 by validation AUC (0.99135
 Its test accuracy was 0.858521 and test AUC 0.989663. These are demonstration
 results, not a full repeated-training reproduction. Tables and figures in the
 report are read from the saved results, not from these README observations.
+
+## Docker packaging and comparison
+
+Run the following from Ubuntu/WSL with a working Docker daemon:
+
+```bash
+pixi run container-pin
+pixi run container-build
+pixi run container-check
+```
+
+The base image is pinned by digest in containers/base-image.txt. The image installs
+the default environment with pixi install --locked. Data, downloaded weights,
+local environments and generated results are excluded from the build context.
+The check evaluates all three released checkpoints on the host and in Docker,
+then compares prediction order, labels, probabilities and metrics. It performs
+no training. A changed environment may require fresh host inference.
+
+Container outputs are isolated under results/container-validation/; existing
+training results are preserved. A successful comparison is recorded in a timestamped
+comparison.json, with results/container-validation/latest.json pointing to it.
+See [Docker instructions](docs/containers.md) for details and validation limits.
