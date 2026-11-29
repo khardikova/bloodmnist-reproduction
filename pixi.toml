@@ -1,0 +1,14 @@
+[workspace]
+name = "bloodmnist-reproduction"
+version = "0.1.0"
+description = "Reproduce the BloodMNIST 28x28 benchmark, one checkpoint at a time"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.11.*"
+numpy = ">=1.26,<3"
+
+[tasks]
+download = { cmd = "python scripts/download_data.py", description = "Download BloodMNIST 28x28 and verify its checksum" }
+inspect-data = { cmd = "python scripts/inspect_data.py", depends-on = ["download"], description = "Validate official splits and summarize classes" }
