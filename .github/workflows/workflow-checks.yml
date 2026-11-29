@@ -1,0 +1,23 @@
+name: Workflow checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  snakemake-plan:
+    name: Validate Snakemake orchestration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.84.2
+          locked: true
+      - name: Test stage failure handling
+        run: pixi run --locked test-workflow
+      - name: Construct the workflow without downloads or inference
+        run: pixi run --locked dry-snakemake
+      - name: Check that the locked environment stayed unchanged
+        run: git diff --exit-code -- pixi.toml pixi.lock

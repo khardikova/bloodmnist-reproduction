@@ -94,7 +94,6 @@ is repeated. See [training-demo details](docs/training-demo.md).
 
 | Command | Intended behavior |
 | --- | --- |
-| `pixi run reproduce` | Verify inputs, evaluate released checkpoints and build the report; no training dependency |
 | `pixi run reproduce-full` | Explicit full retraining and its separate report/results |
 | `pixi run smoke-test` | Tiny code checks suitable for CI, never counted as scientific results |
 
@@ -161,3 +160,25 @@ Container outputs are isolated under results/container-validation/; existing
 training results are preserved. A successful comparison is recorded in a timestamped
 comparison.json, with results/container-validation/latest.json pointing to it.
 See [Docker instructions](docs/containers.md) for details and validation limits.
+
+## Reproduce with Snakemake
+
+```bash
+pixi run dry-snakemake
+pixi run reproduce
+```
+
+The dry run shows the plan without executing it. Reproduce is an alias for
+run-snakemake: verify/download data and released checkpoints, test metric/report
+helpers, evaluate the three released models, and render the report. Training
+is not part of this workflow. A completed demo is included in the report if
+available; otherwise its absence is stated.
+
+The task deliberately uses --forceall to recheck externally stored inputs and
+saved results on every invocation. The evaluation script reuses only verified
+results with matching input/code/environment fingerprints. Report rendering
+runs again. This is workflow orchestration with caching inside the scientific
+scripts, not a claim that Snakemake skips all unchanged jobs.
+
+Logs: results/workflow-logs/. Stage success records: results/workflow-state/.
+Final output: reports/bloodmnist-report.html. See [workflow details](docs/snakemake.md).
