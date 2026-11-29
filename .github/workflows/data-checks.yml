@@ -22,7 +22,7 @@ jobs:
       - name: Install the locked environment
         uses: prefix-dev/setup-pixi@v0.11.3
         with:
-          pixi-version: v0.66.0
+          pixi-version: v0.84.2
           locked: true
 
       - name: Download and validate the official data splits
