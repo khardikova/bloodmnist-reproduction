@@ -1,0 +1,25 @@
+{
+  "dataset": "bloodmnist",
+  "image_shape": [
+    28,
+    28,
+    3
+  ],
+  "split_sizes": {
+    "train": 11959,
+    "val": 1712,
+    "test": 3421
+  },
+  "labels": [
+    "basophil",
+    "eosinophil",
+    "erythroblast",
+    "immature granulocytes",
+    "lymphocyte",
+    "monocyte",
+    "neutrophil",
+    "platelet"
+  ],
+  "target": "MedMNIST v2 ResNet-18, 28x28",
+  "status": "Data checkpoint only; training protocol will be pinned before implementation"
+}

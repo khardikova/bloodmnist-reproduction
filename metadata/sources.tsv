@@ -1,0 +1,2 @@
+dataset	url	md5	license	local_path
+bloodmnist_28	https://zenodo.org/records/10519652/files/bloodmnist.npz?download=1	7053d0359d879ad8a5505303e11de1dc	CC-BY-4.0	data/raw/bloodmnist.npz
