@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "profile": "released_checkpoint_evaluation",
+  "dataset": "bloodmnist",
+  "model": "medmnist_small_image_resnet18",
+  "image_size": 28,
+  "split": "test",
+  "checkpoint_source": "metadata/checkpoint-source.json",
+  "evaluate_all_released_runs": true,
+  "select_by_test_metric": false,
+  "metrics": [
+    "accuracy",
+    "macro_ovr_auc"
+  ],
+  "train_as_dependency": false,
+  "demo_results_required": false,
+  "status": "specification_only_execution_not_implemented"
+}

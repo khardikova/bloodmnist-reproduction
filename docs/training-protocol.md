@@ -1,22 +1,22 @@
 # BloodMNIST training protocol
 
-Status: specification and environment preparation. No trainer or full experiment has been run at this checkpoint.
+Status: CPU timing is complete; full retraining is deferred. The main project now reproduces evaluation of released checkpoints, with a separate five-epoch training demo. See scope-decision.md. No full experiment has been run.
 
 ## Target and sources
 
-Reproduce the BloodMNIST ResNet-18 (28) result from Table 3 of
+The optional full-training target is the BloodMNIST ResNet-18 (28) result from Table 3 of
 [MedMNIST v2](https://doi.org/10.1038/s41597-022-01721-8): test AUC 0.998 and
 accuracy 0.958, reported as means over at least three trials.
 
 Sources reviewed:
-- [Authors' training script](https://github.com/MedMNIST/experiments/blob/main/MedMNIST2D/train_and_eval_pytorch.py).
-- [Authors' model definitions](https://github.com/MedMNIST/experiments/blob/main/MedMNIST2D/models.py).
+- [Authors' training script](https://github.com/MedMNIST/experiments/blob/70b6b3a7ad7afddff1df2a3b735235830fbdb142/MedMNIST2D/train_and_eval_pytorch.py).
+- [Authors' model definitions](https://github.com/MedMNIST/experiments/blob/70b6b3a7ad7afddff1df2a3b735235830fbdb142/MedMNIST2D/models.py).
 - [Official metric definitions](https://github.com/MedMNIST/MedMNIST/blob/main/medmnist/evaluator.py).
 
-Record the experiments repository revision in `metadata/medmnist-experiments-ref.txt`
-before committing this checkpoint. Before implementation, retrieve that exact revision,
-recheck the settings below, and preserve the applicable upstream license and attribution
-for reused code. The links above identify files but follow a moving branch.
+The experiments revision is pinned to 70b6b3a7ad7afddff1df2a3b735235830fbdb142.
+The reference model and license are copied under scripts/vendor/, with hashes in
+metadata/model-source.json. The metric-definition link still follows the package's
+main branch; verify and record the evaluator implementation when adding evaluation.
 
 ## Reference settings
 
@@ -53,19 +53,23 @@ ImageNet ResNet-18 for the small-image architecture.
 - Report individual seeds, their mean and variability, and the difference from the
   published values. A short or single-seed run is not the full benchmark reproduction.
 
-## Runtime and reuse plan
+## Current execution plan
 
-Before any full experiment, benchmark a small number of real optimizer steps using
-the intended architecture, input shape and batch size. Measure validation separately,
-record memory use, and describe the extrapolated runtime as an estimate.
+The CPU timing test projected 5.83 hours per 100-epoch run and 17.49 hours for three
+runs. These estimates exclude overhead. See scope-decision.md for the evidence.
 
-Future smoke tests check code on tiny inputs. Full training uses the full configuration
-in `config/training.json`. Benchmark outputs must use their own results directory and
-must never be accepted as full-training outputs.
+- Main route: evaluate all three released ResNet-18 28x28 checkpoints, then build the
+  report. This route does not train a model and must work without demo outputs.
+- Demo route: config/training-demo.json, five epochs, seed 0. All other scientific
+  settings are inherited from config/training.json. Milestones stay [50, 75], so
+  the learning rate stays at 0.001 during the demo. Report its limitations explicitly.
+- Full route: config/training.json, 100 epochs and three seeds; deferred and explicit.
 
-Future workflow rules will reuse completed training only when data, configuration,
-code and environment match their recorded provenance. A fresh checkout without model
-artifacts still requires training. A release-checkpoint route will reproduce evaluation
-and reporting, explicitly distinguished from retraining.
+Keep published-checkpoint evaluation, demo training, benchmarks and optional full
+training in separate result directories. Never accept a demo or benchmark checkpoint
+as a full-training output. The benchmark currently saves no checkpoint at all.
 
-The smoke-test, reproduce and reproduce-full tasks are planned, not implemented yet.
+Training reuse must depend on matching data, code, configuration and environment
+provenance. Released checkpoints must have source attribution and verified checksums.
+The reproduce, train-demo, smoke-test and reproduce-full tasks are planned, not
+implemented at this scope checkpoint.

@@ -1,0 +1,15 @@
+{
+  "record_url": "https://zenodo.org/records/7782114",
+  "doi": "10.5281/zenodo.7782114",
+  "license": "CC-BY-4.0",
+  "archive_name": "weights_bloodmnist.zip",
+  "archive_url": "https://zenodo.org/records/7782114/files/weights_bloodmnist.zip?download=1",
+  "archive_md5": "e49ce8a3502481309eb21f193d8c2f77",
+  "required_basenames": [
+    "resnet18_28_1.pth",
+    "resnet18_28_2.pth",
+    "resnet18_28_3.pth"
+  ],
+  "status": "archive_listing_verified_payloads_not_yet_downloaded",
+  "preview_url": "https://zenodo.org/records/7782114/preview/weights_bloodmnist.zip?include_deleted=0"
+}
