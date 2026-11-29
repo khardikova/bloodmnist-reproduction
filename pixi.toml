@@ -22,3 +22,4 @@ explore-run = { cmd = "jupyter nbconvert --to notebook --execute notebooks/01-ex
 explore = "jupyter lab --no-browser"
 benchmark-training = { cmd = "python scripts/benchmark_training.py", depends-on = ["inspect-data"] }
 download-checkpoints = "python scripts/download_checkpoints.py"
+check-checkpoints = { cmd = "python scripts/check_checkpoints.py", depends-on = ["download-checkpoints"] }
