@@ -23,3 +23,4 @@ explore = "jupyter lab --no-browser"
 benchmark-training = { cmd = "python scripts/benchmark_training.py", depends-on = ["inspect-data"] }
 download-checkpoints = "python scripts/download_checkpoints.py"
 check-checkpoints = { cmd = "python scripts/check_checkpoints.py", depends-on = ["download-checkpoints"] }
+test-evaluation = "python -m unittest discover -s tests -p test_evaluation_metrics.py -v"
