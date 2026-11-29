@@ -42,3 +42,7 @@ test-workflow = "python -m unittest discover -s tests -p test_workflow_stage.py 
 dry-snakemake = "snakemake --snakefile workflow/Snakefile --cores 2 --forceall --dry-run"
 run-snakemake = { cmd = "snakemake --snakefile workflow/Snakefile --cores 2 --rerun-incomplete --forceall", depends-on = ["test-workflow"] }
 reproduce = [{ task = "run-snakemake" }]
+test-nextflow = { cmd = "python -m unittest discover -s tests -p 'test_workflow*.py' -v", depends-on = ["test-container"] }
+lint-nextflow = "nextflow lint workflow/nextflow/"
+run-nextflow = { cmd = "python scripts/run_workflows.py nextflow", depends-on = ["test-nextflow", "lint-nextflow"] }
+compare-workflows = { cmd = "python scripts/run_workflows.py compare", depends-on = ["test-nextflow", "lint-nextflow"] }
