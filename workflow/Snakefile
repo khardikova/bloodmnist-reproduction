@@ -1,0 +1,93 @@
+# Run from the project root through `pixi run run-snakemake`.
+# Stage receipts, not immutable raw files or run directories, are owned outputs.
+
+COMMON = ["pixi.lock", "pixi.toml", "scripts/workflow_stage.py"]
+
+rule all:
+    input:
+        "results/workflow-state/report.json",
+        "reports/bloodmnist-report.html",
+        "results/report/render-manifest.json"
+
+rule verify_data:
+    input:
+        COMMON,
+        "scripts/download_data.py",
+        "scripts/inspect_data.py",
+        "metadata/sources.tsv",
+        "config/study.json"
+    output:
+        "results/workflow-state/data.json"
+    log:
+        "results/workflow-logs/data.log"
+    threads: 1
+    shell:
+        "python scripts/workflow_stage.py data"
+
+rule verify_checkpoints:
+    input:
+        COMMON,
+        "scripts/download_checkpoints.py",
+        "scripts/check_checkpoints.py",
+        "scripts/vendor/medmnist_models.py",
+        "metadata/model-source.json",
+        "metadata/checkpoint-source.json"
+    output:
+        "results/workflow-state/checkpoints.json"
+    log:
+        "results/workflow-logs/checkpoints.log"
+    threads: 2
+    shell:
+        "python scripts/workflow_stage.py checkpoints"
+
+rule test_metrics_and_report:
+    input:
+        COMMON,
+        "scripts/evaluation_metrics.py",
+        "scripts/report_results.py",
+        "tests/test_evaluation_metrics.py",
+        "tests/test_report_results.py"
+    output:
+        "results/workflow-state/tests.json"
+    log:
+        "results/workflow-logs/tests.log"
+    threads: 1
+    shell:
+        "python scripts/workflow_stage.py tests"
+
+rule evaluate_released:
+    input:
+        COMMON,
+        "results/workflow-state/data.json",
+        "results/workflow-state/checkpoints.json",
+        "results/workflow-state/tests.json",
+        "scripts/evaluate_checkpoints.py",
+        "scripts/evaluation_metrics.py",
+        "scripts/report_results.py",
+        "config/reproduction.json",
+        "config/study.json"
+    output:
+        "results/workflow-state/evaluate.json"
+    log:
+        "results/workflow-logs/evaluate.log"
+    threads: 2
+    shell:
+        "python scripts/workflow_stage.py evaluate"
+
+rule render_report:
+    input:
+        COMMON,
+        "results/workflow-state/evaluate.json",
+        "scripts/render_report.py",
+        "scripts/report_results.py",
+        "reports/bloodmnist-report.qmd",
+        "_quarto.yml"
+    output:
+        "results/workflow-state/report.json",
+        "reports/bloodmnist-report.html",
+        "results/report/render-manifest.json"
+    log:
+        "results/workflow-logs/report.log"
+    threads: 1
+    shell:
+        "python scripts/workflow_stage.py report"

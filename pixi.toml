@@ -36,3 +36,7 @@ test-container = "python -m unittest discover -s tests -p test_container_compari
 container-pin = "python scripts/manage_container.py pin"
 container-build = "python scripts/manage_container.py build"
 container-check = { cmd = "python scripts/manage_container.py check", depends-on = ["test-container"] }
+test-workflow = "python -m unittest discover -s tests -p test_workflow_stage.py -v"
+dry-snakemake = "snakemake --snakefile workflow/Snakefile --cores 2 --forceall --dry-run"
+run-snakemake = { cmd = "snakemake --snakefile workflow/Snakefile --cores 2 --rerun-incomplete --forceall", depends-on = ["test-workflow"] }
+reproduce = [{ task = "run-snakemake" }]
