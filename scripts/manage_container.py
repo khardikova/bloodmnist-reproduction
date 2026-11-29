@@ -58,9 +58,9 @@ def pin():
 
 
 def source_hashes():
-    paths = [ROOT / name for name in ['pixi.toml', 'pixi.lock', '.dockerignore', '_quarto.yml', 'README.md']]
+    paths = [ROOT / name for name in ['pixi.toml', 'pixi.lock', '.dockerignore', '_quarto.yml', 'README.md', 'LICENSE', 'CITATION.cff', 'THIRD_PARTY_NOTICES.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md']]
     paths.extend(ROOT / 'containers' / name for name in ['Dockerfile', 'entrypoint.sh', 'base-image.txt'])
-    for folder in ['scripts', 'config', 'metadata', 'tests', 'docs']:
+    for folder in ['scripts', 'config', 'metadata', 'tests', 'docs', 'workflow']:
         paths.extend(p for p in (ROOT / folder).rglob('*') if p.is_file()
                      and '__pycache__' not in p.parts and p.suffix not in ('.pyc', '.pyo'))
     paths.extend((ROOT / 'reports').glob('*.qmd'))

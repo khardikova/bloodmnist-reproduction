@@ -183,3 +183,18 @@ To render again from saved results, run `pixi run report` from the project root.
 The HTML embeds its figures. The wrapper records the report source hashes, result
 identifiers, rendering lockfile hash and HTML hash in
 `results/report/render-manifest.json`.
+
+## Citation and licensing
+
+The standardized images derive from the original blood-cell dataset by
+[Acevedo et al. (2020)](https://doi.org/10.17632/snkd93bnjr.1), described in their
+[dataset paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC7182702/).
+Please also cite the [MedMNIST v1 paper](https://doi.org/10.1109/ISBI48211.2021.9434062),
+the [MedMNIST v2 paper](https://doi.org/10.1038/s41597-022-01721-8), and the
+[released weights by Yang and Shi](https://doi.org/10.5281/zenodo.7782114).
+
+Original reproduction code is MIT-licensed. The model implementation retains
+the MedMNIST Apache-2.0 license and attributed pytorch-cifar MIT notice.
+BloodMNIST images and the checkpoint release use CC BY 4.0. Full citations,
+license scope and software citation metadata are in the
+[project repository](https://github.com/khardikova/bloodmnist-reproduction).
