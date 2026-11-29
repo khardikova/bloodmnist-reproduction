@@ -53,7 +53,7 @@ def evidence(root, stage):
     return {'artifacts': {name: sha(root / name) for name in paths}, **extra}
 
 
-def run_stage(root, stage):
+def run_stage(root, stage, engine="snakemake"):
     root = Path(root).resolve()
     receipt = root / 'results/workflow-state' / f'{stage}.json'
     log = root / 'results/workflow-logs' / f'{stage}.log'
@@ -83,7 +83,11 @@ def run_stage(root, stage):
                'completed_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                'commands': COMMANDS[stage], 'python': sys.executable,
                'lockfile_sha256': sha(root / 'pixi.lock'),
-               'snakefile_sha256': sha(root / 'workflow/Snakefile'),
+               'workflow_engine': engine,
+               'workflow_source_sha256': {
+                   name: sha(root / name) for name in (
+                       ['workflow/Snakefile'] if engine == 'snakemake' else
+                       ['workflow/nextflow/main.nf', 'workflow/nextflow/nextflow.config'])},
                'stage_script_sha256': sha(root / 'scripts/workflow_stage.py'),
                'log_sha256': sha(log), **checked}
     temporary = receipt.with_suffix('.json.tmp')
@@ -95,8 +99,9 @@ def run_stage(root, stage):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage', choices=COMMANDS)
+    parser.add_argument('--engine', choices=['snakemake', 'nextflow'], default='snakemake')
     args = parser.parse_args()
-    run_stage(ROOT, args.stage)
+    run_stage(ROOT, args.stage, args.engine)
 
 
 if __name__ == '__main__':

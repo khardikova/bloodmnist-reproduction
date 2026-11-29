@@ -16,6 +16,8 @@ pytorch-cpu = ">=2.14.1,<3"
 scikit-learn = ">=1.9.1,<2"
 quarto = ">=1.11.9,<2"
 snakemake-minimal = ">=9,<10"
+nextflow = ">=26.10,<27"
+openjdk = "21.*"
 
 [tasks]
 download = { cmd = "python scripts/download_data.py", description = "Download BloodMNIST 28x28 and verify its checksum" }
@@ -40,3 +42,7 @@ test-workflow = "python -m unittest discover -s tests -p test_workflow_stage.py 
 dry-snakemake = "snakemake --snakefile workflow/Snakefile --cores 2 --forceall --dry-run"
 run-snakemake = { cmd = "snakemake --snakefile workflow/Snakefile --cores 2 --rerun-incomplete --forceall", depends-on = ["test-workflow"] }
 reproduce = [{ task = "run-snakemake" }]
+test-nextflow = { cmd = "python -m unittest discover -s tests -p 'test_workflow*.py' -v", depends-on = ["test-container"] }
+lint-nextflow = "nextflow lint workflow/nextflow/"
+run-nextflow = { cmd = "python scripts/run_workflows.py nextflow", depends-on = ["test-nextflow", "lint-nextflow"] }
+compare-workflows = { cmd = "python scripts/run_workflows.py compare", depends-on = ["test-nextflow", "lint-nextflow"] }

@@ -182,3 +182,24 @@ scripts, not a claim that Snakemake skips all unchanged jobs.
 
 Logs: results/workflow-logs/. Stage success records: results/workflow-state/.
 Final output: reports/bloodmnist-report.html. See [workflow details](docs/snakemake.md).
+
+## Nextflow and workflow comparison
+
+```bash
+pixi run test-nextflow
+pixi run lint-nextflow
+pixi run run-nextflow
+# To run BOTH engines with separate fresh evaluation outputs:
+pixi run compare-workflows
+```
+
+Run either run-nextflow or compare-workflows as needed; the comparison already
+runs Nextflow, so running both commands consecutively is unnecessary.
+The comparison creates a separate project workspace for each engine, shares
+raw inputs by directory symlink, and performs fresh inference in both. It
+compares all three released models using the established prediction/metric
+checks. No model training is performed and primary report/results stay intact.
+
+Outputs: results/nextflow-runs/ or results/workflow-comparison/, each with a
+latest.json pointer to its latest successful attempt. Each engine has a report
+inside its project/reports/ directory. See [Nextflow details](docs/nextflow.md).

@@ -1,0 +1,23 @@
+name: Nextflow checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  nextflow-source:
+    name: Validate Nextflow source and isolation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.84.2
+          locked: true
+      - name: Test isolation and numerical comparison checks
+        run: pixi run --locked test-nextflow
+      - name: Lint the Nextflow source
+        run: pixi run --locked lint-nextflow
+      - name: Confirm the lockfile stayed unchanged
+        run: git diff --exit-code -- pixi.toml pixi.lock
