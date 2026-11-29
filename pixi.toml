@@ -24,3 +24,4 @@ benchmark-training = { cmd = "python scripts/benchmark_training.py", depends-on 
 download-checkpoints = "python scripts/download_checkpoints.py"
 check-checkpoints = { cmd = "python scripts/check_checkpoints.py", depends-on = ["download-checkpoints"] }
 test-evaluation = "python -m unittest discover -s tests -p test_evaluation_metrics.py -v"
+evaluate-checkpoints = { cmd = "python scripts/evaluate_checkpoints.py", depends-on = ["inspect-data", "check-checkpoints", "test-evaluation"] }
