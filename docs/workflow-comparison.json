@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "training_performed": false,
+  "probability_atol": 1e-06,
+  "probability_rtol": 1e-05,
+  "metric_atol": 1e-08,
+  "predicted_labels_match_exactly": true,
+  "runs": [
+    {
+      "run": "released_run_1",
+      "max_probability_absolute_difference": 0.0,
+      "accuracy": 0.957907044723765,
+      "macro_ovr_auc": 0.9973833809477514
+    },
+    {
+      "run": "released_run_2",
+      "max_probability_absolute_difference": 0.0,
+      "accuracy": 0.9602455422391114,
+      "macro_ovr_auc": 0.9978153964856993
+    },
+    {
+      "run": "released_run_3",
+      "max_probability_absolute_difference": 0.0,
+      "accuracy": 0.9573224203449284,
+      "macro_ovr_auc": 0.9974333018254056
+    }
+  ],
+  "snakemake_fingerprint": "59ed02c7e75ddc175033ab99159208703a6fc182d9cec47ec2198b55eddcf46b",
+  "nextflow_fingerprint": "59ed02c7e75ddc175033ab99159208703a6fc182d9cec47ec2198b55eddcf46b",
+  "scope": "fresh workflow inference comparison on this machine",
+  "snakemake_project": "results/workflow-comparison/20261129T131212883394Z/snakemake/project",
+  "nextflow_project": "results/workflow-comparison/20261129T131212883394Z/nextflow/project",
+  "run_records": {
+    "snakemake": "3025f779f5799de134dda51db3f0e08423cdd4681a2ad50aaf5bf819733d74fa",
+    "nextflow": "1bf7697b325df564edda075d1c470c8142b7876311fef03ae9abcb362f87a1e9"
+  }
+}
